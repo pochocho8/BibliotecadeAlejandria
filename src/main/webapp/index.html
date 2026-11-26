@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#B8860B">
+    <meta name="description" content="Gestión de libros, autores y categorías de la Librería Alejandría.">
+    <title>Librería Alejandría</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<header class="site-header">
+    <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+            <p class="brand-kicker">GESTIÓN DE LIBRERÍA</p>
+            <h1>Librería <span>Alejandría</span></h1>
+        </div>
+    </div>
+    <button class="button button-primary header-action" id="primary-action" type="button">
+        <span aria-hidden="true">＋</span> Nuevo libro
+    </button>
+</header>
+
+<main id="main-content" class="page-shell">
+    <section class="welcome-row" aria-labelledby="welcome-title">
+        <div>
+            <p class="eyebrow">PANEL DE CONTROL</p>
+            <h2 id="welcome-title">Tu biblioteca, en orden.</h2>
+            <p class="welcome-copy">Administra el catálogo y mantén cada historia al alcance.</p>
+        </div>
+        <p class="today-label" id="today-label"></p>
+    </section>
+
+    <section class="kpi-grid" aria-label="Resumen del inventario">
+        <article class="kpi-card">
+            <span class="kpi-icon kpi-icon-blue" aria-hidden="true">▤</span>
+            <div><p>Total de libros</p><strong id="kpi-books">—</strong></div>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-icon kpi-icon-gold" aria-hidden="true">€</span>
+            <div><p>Valor del inventario</p><strong id="kpi-value">—</strong></div>
+        </article>
+        <article class="kpi-card kpi-card-alert">
+            <span class="kpi-icon kpi-icon-coral" aria-hidden="true">!</span>
+            <div><p>Stock bajo <span class="kpi-hint">(menos de 5)</span></p><strong id="kpi-low-stock">—</strong></div>
+        </article>
+    </section>
+
+    <nav class="section-tabs" role="tablist" aria-label="Secciones de la biblioteca">
+        <button class="section-tab is-active" id="tab-catalog" type="button" role="tab" aria-selected="true"
+                aria-controls="panel-catalog" tabindex="0" data-tab="catalog">Catálogo</button>
+        <button class="section-tab" id="tab-authors" type="button" role="tab" aria-selected="false"
+                aria-controls="panel-authors" tabindex="-1" data-tab="authors">Autores</button>
+        <button class="section-tab" id="tab-categories" type="button" role="tab" aria-selected="false"
+                aria-controls="panel-categories" tabindex="-1" data-tab="categories">Categorías</button>
+    </nav>
+
+    <section class="tab-panel" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" tabindex="0">
+        <div class="panel-heading">
+            <div>
+                <h2>Catálogo de libros</h2>
+                <p>Busca, filtra y actualiza tu inventario.</p>
+            </div>
+            <button class="button button-primary" id="add-book-button" type="button">＋ Añadir libro</button>
+        </div>
+        <div class="toolbar">
+            <label class="search-box" for="book-search">
+                <span aria-hidden="true">⌕</span>
+                <span class="visually-hidden">Buscar por título o ISBN</span>
+                <input id="book-search" type="search" placeholder="Buscar por título o ISBN" autocomplete="off">
+            </label>
+            <label class="filter-box" for="category-filter">
+                <span class="visually-hidden">Filtrar por categoría</span>
+                <select id="category-filter">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </label>
+            <p class="results-count" id="results-count" aria-live="polite"></p>
+        </div>
+        <div class="table-wrap" id="books-table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Libros del catálogo</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Libro</th>
+                    <th scope="col">ISBN</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Categorías</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+                </thead>
+                <tbody id="books-table-body"></tbody>
+            </table>
+            <div class="empty-state" id="books-empty" hidden>
+                <span class="empty-icon" aria-hidden="true">▤</span>
+                <h3>No hay libros para mostrar</h3>
+                <p>Prueba con otra búsqueda o añade un libro al catálogo.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="panel-authors" role="tabpanel" aria-labelledby="tab-authors" tabindex="0" hidden>
+        <div class="panel-heading">
+            <div>
+                <h2>Autores</h2>
+                <p>Gestiona las personas detrás de cada libro.</p>
+            </div>
+            <button class="button button-primary" id="add-author-button" type="button">＋ Añadir autor</button>
+        </div>
+        <div class="entity-grid" id="authors-grid"></div>
+        <div class="empty-state empty-state-inline" id="authors-empty" hidden>
+            <h3>Aún no hay autores</h3>
+            <p>Añade un autor para asignarlo a los libros.</p>
+        </div>
+    </section>
+
+    <section class="tab-panel" id="panel-categories" role="tabpanel" aria-labelledby="tab-categories" tabindex="0" hidden>
+        <div class="panel-heading">
+            <div>
+                <h2>Categorías</h2>
+                <p>Organiza tus libros por género y temática.</p>
+            </div>
+            <button class="button button-primary" id="add-category-button" type="button">＋ Añadir categoría</button>
+        </div>
+        <div class="entity-grid" id="categories-grid"></div>
+        <div class="empty-state empty-state-inline" id="categories-empty" hidden>
+            <h3>Aún no hay categorías</h3>
+            <p>Añade categorías para organizar el catálogo.</p>
+        </div>
+    </section>
+
+    <p class="loading-message" id="loading-message" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span> Cargando biblioteca…
+    </p>
+</main>
+
+<dialog class="form-dialog" id="book-dialog" aria-labelledby="book-dialog-title">
+    <form class="dialog-form" id="book-form">
+        <div class="dialog-heading">
+            <div>
+                <p class="eyebrow">CATÁLOGO</p>
+                <h2 id="book-dialog-title">Añadir libro</h2>
+            </div>
+            <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+            <label class="form-field form-field-wide" for="book-title">Título <span aria-hidden="true">*</span>
+                <input id="book-title" name="title" type="text" maxlength="200" required autocomplete="off">
+            </label>
+            <label class="form-field" for="book-isbn">ISBN <span aria-hidden="true">*</span>
+                <input id="book-isbn" name="isbn" type="text" maxlength="20" required autocomplete="off"
+                       placeholder="978-… o ISBN-10">
+            </label>
+            <label class="form-field" for="book-author">Autor <span aria-hidden="true">*</span>
+                <select id="book-author" name="authorId" required></select>
+            </label>
+            <label class="form-field" for="book-price">Precio (€) <span aria-hidden="true">*</span>
+                <input id="book-price" name="price" type="number" min="0" step="0.01" required>
+            </label>
+            <label class="form-field" for="book-stock">Stock <span aria-hidden="true">*</span>
+                <input id="book-stock" name="stock" type="number" min="0" step="1" required>
+            </label>
+            <label class="form-field" for="book-year">Año de publicación
+                <input id="book-year" name="publishedYear" type="number" min="0" step="1">
+            </label>
+            <label class="form-field form-field-wide" for="book-synopsis">Sinopsis
+                <textarea id="book-synopsis" name="synopsis" rows="3" maxlength="5000"></textarea>
+            </label>
+            <fieldset class="form-field form-field-wide category-fieldset">
+                <legend>Categorías y géneros</legend>
+                <div class="checkbox-grid" id="book-category-options"></div>
+                <div class="category-add-actions" aria-label="Añadir categorías o géneros">
+                    <button class="button button-secondary" id="add-category-from-book" type="button">＋ Añadir categoría</button>
+                    <button class="button button-secondary" id="add-genre-from-book" type="button">＋ Añadir género</button>
+                </div>
+            </fieldset>
+        </div>
+        <div class="dialog-actions">
+            <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+            <button class="button button-primary" type="submit">Guardar libro</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="form-dialog form-dialog-compact" id="author-dialog" aria-labelledby="author-dialog-title">
+    <form class="dialog-form" id="author-form">
+        <div class="dialog-heading">
+            <div>
+                <p class="eyebrow">BIBLIOTECA</p>
+                <h2 id="author-dialog-title">Añadir autor</h2>
+            </div>
+            <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+            <label class="form-field form-field-wide" for="author-name">Nombre <span aria-hidden="true">*</span>
+                <input id="author-name" name="name" type="text" maxlength="150" required autocomplete="off">
+            </label>
+            <label class="form-field" for="author-nationality">Nacionalidad
+                <input id="author-nationality" name="nationality" type="text" maxlength="80">
+            </label>
+            <label class="form-field" for="author-birth-year">Año de nacimiento
+                <input id="author-birth-year" name="birthYear" type="number" min="1" max="2026" step="1">
+            </label>
+        </div>
+        <div class="dialog-actions">
+            <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+            <button class="button button-primary" type="submit">Guardar autor</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="form-dialog form-dialog-compact" id="category-dialog" aria-labelledby="category-dialog-title">
+    <form class="dialog-form" id="category-form">
+        <div class="dialog-heading">
+            <div>
+                <p class="eyebrow">ORGANIZACIÓN</p>
+                <h2 id="category-dialog-title">Añadir categoría</h2>
+            </div>
+            <button class="icon-button" type="button" data-close-dialog aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+            <label class="form-field form-field-wide" for="category-name">Nombre <span aria-hidden="true">*</span>
+                <input id="category-name" name="name" type="text" maxlength="80" required autocomplete="off">
+            </label>
+            <label class="form-field form-field-wide" for="category-description">Descripción
+                <textarea id="category-description" name="description" rows="3" maxlength="255"></textarea>
+            </label>
+        </div>
+        <div class="dialog-actions">
+            <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+            <button class="button button-primary" type="submit">Guardar categoría</button>
+        </div>
+    </form>
+</dialog>
+
+<div class="toast-region" id="toast-region" aria-live="polite" aria-relevant="additions"></div>
+</body>
+</html>
